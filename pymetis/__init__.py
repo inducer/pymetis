@@ -9,6 +9,11 @@
     array of integers.
     To avoid unnecessary copying of data, make sure to use :func:`zero_copy_dtype`.
 
+.. class:: FloatSequence
+
+    A :class:`~collections.abc.Sequence` of floats,
+    or a one-dimensional :class:`numpy.ndarray` of floats.
+
 .. autodata:: PythonicGraph
     :noindex:
 
@@ -314,6 +319,7 @@ class Options(OptionsBase):
 
 
 IntSequence: TypeAlias = "Sequence[int] | np.ndarray[tuple[int]]"
+FloatSequence: TypeAlias = "Sequence[float] | np.ndarray[tuple[int]]"
 PythonicGraph: TypeAlias = "Sequence[IntSequence] | Mapping[int, IntSequence]"
 
 
@@ -430,7 +436,7 @@ def part_graph(
             vweights: IntSequence | None = None,
             vsize: IntSequence | None = None,
             eweights: IntSequence | None = None,
-            tpwgts: Sequence[float] | None = None,
+            tpwgts: FloatSequence | None = None,
             recursive: bool | None = None,
             contiguous: bool | None = None,
             options: Options | None = None,
@@ -448,7 +454,7 @@ def part_graph(
             vweights: IntSequence | None = None,
             vsize: IntSequence | None = None,
             eweights: IntSequence | None = None,
-            tpwgts: Sequence[float] | None = None,
+            tpwgts: FloatSequence | None = None,
             recursive: bool | None = None,
             contiguous: bool | None = None,
             options: Options | None = None,
@@ -465,7 +471,7 @@ def part_graph(
             vweights: IntSequence | None = None,
             vsize: IntSequence | None = None,
             eweights: IntSequence | None = None,
-            tpwgts: Sequence[float] | None = None,
+            tpwgts: FloatSequence | None = None,
             recursive: bool | None = None,
             contiguous: bool | None = None,
             options: Options | None = None,
@@ -505,8 +511,9 @@ def part_graph(
     METIS runtime options can be specified by supplying an :class:`Options` object in
     the input.
 
-    ``tpwgts`` is a list of size ``nparts`` that specifies the desired weight for
-    each partition. Its entries must sum to a value less than or equal to 1.
+    ``tpwgts`` is a sequence or one-dimensional NumPy array of ``nparts``
+    target partition weights. The weights should sum to one. If omitted or
+    empty, all partitions have equal target weights.
 
     (quoted with slight adaptations from the Metis docs)
     """
@@ -534,7 +541,10 @@ def part_graph(
     if options.numbering not in [-1, 0]:
         raise ValueError("METIS numbering option must be set to 0 or the default")
 
-    if tpwgts:
+    if tpwgts is not None and len(tpwgts) == 0:
+        tpwgts = None
+
+    if tpwgts is not None:
         if len(tpwgts) != nparts:
             raise RuntimeError("The length of tpwgts mismatches `nparts`")
 
