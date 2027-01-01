@@ -9,6 +9,11 @@
     array of integers.
     To avoid unnecessary copying of data, make sure to use :func:`zero_copy_dtype`.
 
+.. class:: FloatSequence
+
+    A :class:`~collections.abc.Sequence` of floats,
+    or a one-dimensional :class:`numpy.ndarray` of floats.
+
 .. autodata:: PythonicGraph
     :noindex:
 
